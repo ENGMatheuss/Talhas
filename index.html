@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#1f3a52"></head><body>
+<title>Checklist Cabos das Talhas</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: coluna única de cartões por estação, barra de progresso fixa no topo, fechamento com atestado + assinaturas. */
+:root{
+  --bg:#eef0f2; --surface:#ffffff; --fg:#17212b; --muted:#5b6773; --line:#d3d9df;
+  --steel:#1f3a52; --steel-ink:#ffffff; --ok:#17663a; --ok-bg:#dff3e6; --bad:#b3261e; --bad-bg:#fde4e1;
+  --warn:#8a5a00; --warn-bg:#fdf0cf; --field:#f6f8fa;
+  --font:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#10161c; --surface:#18212a; --fg:#e8edf2; --muted:#9aa7b4; --line:#2c3944;
+  --steel:#7fb0d8; --steel-ink:#0c1a26; --ok:#6fd49a; --ok-bg:#12331f; --bad:#ff9a92; --bad-bg:#3b1816;
+  --warn:#f0c46a; --warn-bg:#35290d; --field:#1f2a34; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#10161c; --surface:#18212a; --fg:#e8edf2; --muted:#9aa7b4; --line:#2c3944;
+  --steel:#7fb0d8; --steel-ink:#0c1a26; --ok:#6fd49a; --ok-bg:#12331f; --bad:#ff9a92; --bad-bg:#3b1816;
+  --warn:#f0c46a; --warn-bg:#35290d; --field:#1f2a34; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:15px/1.45 var(--font);margin:0;
+  padding-block:0 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+header.top{padding-top:20px}
+h1{font-size:22px;line-height:1.2;margin:0 0 4px;text-wrap:balance}
+.sub{color:var(--muted);margin:0}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--line)}
+.bar .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:13px;font-weight:600;border:1px solid var(--line);background:var(--surface);color:var(--muted)}
+.pill.done{background:var(--ok-bg);color:var(--ok);border-color:transparent}
+.pill.bad{background:var(--bad-bg);color:var(--bad);border-color:transparent}
+.pill.warn{background:var(--warn-bg);color:var(--warn);border-color:transparent}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.grid2{grid-template-columns:1fr}}
+label,.lbl{display:block;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+input[type=text],input[type=date],input[type=email],textarea{width:100%;font:inherit;color:var(--fg);background:var(--field);border:1px solid var(--line);border-radius:6px;padding:10px 12px;min-height:44px}
+textarea{min-height:70px;resize:vertical}
+input:focus-visible,textarea:focus-visible,button:focus-visible,.seg label:focus-within{outline:3px solid var(--steel);outline-offset:1px}
+.st-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.st-head h2{margin:0;font-size:18px}
+.spec{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;background:var(--field);border-radius:8px;padding:10px 12px;margin:0}
+.spec div{min-width:0}
+.spec dt{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.spec dd{margin:0;font-family:var(--mono);font-size:14px;overflow-wrap:anywhere}
+.items{display:flex;flex-direction:column;gap:10px}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.item b{font-size:15px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label{margin:0;padding:10px 11px;min-height:44px;display:flex;align-items:center;font-size:14px;font-weight:600;text-transform:none;letter-spacing:0;color:var(--muted);cursor:pointer;background:var(--surface)}
+.seg label+label{border-left:1px solid var(--line)}
+.seg input[value=C]:checked+label{background:var(--ok-bg);color:var(--ok)}
+.seg input[value=NC]:checked+label{background:var(--bad-bg);color:var(--bad)}
+.seg input[value=AC]:checked+label{background:var(--warn-bg);color:var(--warn)}
+.meas{display:grid;grid-template-columns:minmax(120px,160px) 1fr;gap:12px;align-items:end}
+.meas input{font-family:var(--mono);font-size:18px}
+.verdict{min-height:44px;display:flex;align-items:center;font-size:14px;font-weight:600;border-radius:6px;padding:0 12px;background:var(--field);color:var(--muted)}
+.verdict.ok{background:var(--ok-bg);color:var(--ok)} .verdict.bad{background:var(--bad-bg);color:var(--bad)} .verdict.warn{background:var(--warn-bg);color:var(--warn)}
+.photo{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.photo img{height:64px;border-radius:6px;border:1px solid var(--line)}
+button{font:inherit;font-weight:600;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--fg);padding:10px 16px;min-height:44px;cursor:pointer}
+button.primary{background:var(--steel);color:var(--steel-ink);border-color:transparent}
+button.link{border:none;background:none;color:var(--steel);padding:6px 0;min-height:0;text-decoration:underline}
+button:disabled{opacity:.55;cursor:not-allowed}
+.sig canvas{width:100%;height:120px;background:var(--field);border:1px dashed var(--muted);border-radius:6px;touch-action:none;display:block}
+.sig .tools{display:flex;justify-content:space-between;align-items:center;margin-top:4px;font-size:13px;color:var(--muted)}
+.attest{background:var(--field);border-radius:8px;padding:12px;margin:0}
+.msg{border-radius:8px;padding:12px 14px;font-size:14px}
+.msg.err{background:var(--bad-bg);color:var(--bad)} .msg.ok{background:var(--ok-bg);color:var(--ok)} .msg.info{background:var(--field);color:var(--fg)}
+.msg ul{margin:6px 0 0;padding-left:20px}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.mail{font-family:var(--mono);font-size:13px;overflow-wrap:anywhere}
+details summary{cursor:pointer;font-weight:600}
+.hist{display:flex;flex-direction:column;gap:6px;margin-top:8px;font-size:14px}
+.hist div{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:6px}
+@media (prefers-reduced-motion:no-preference){.verdict,.pill{transition:background .15s}}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+
+<div class="wrap">
+  <header class="top">
+    <h1>Check List de Inspeção dos Cabos de Aço das Talhas da EDG</h1>
+    <p class="sub">Preencha as 4 estações, informe nome e matrícula e gere a evidência em PDF para enviar por e-mail.</p>
+  </header>
+
+  <div class="bar"><div class="row" id="progress" aria-live="polite"></div></div>
+
+  <section class="card" aria-label="Dados da inspeção">
+    <div><label for="data">Data da inspeção</label><input type="date" id="data" style="max-width:240px"></div>
+  </section>
+
+  <div id="stations" class="wrap" style="gap:16px"></div>
+
+  <section class="card" aria-label="Atestado e assinaturas">
+    <p class="attest" id="attest"></p>
+    <div class="grid2">
+      <div style="display:flex;flex-direction:column;gap:8px;min-width:0"><b>Técnico de manutenção</b>
+        <div><label for="tec">Nome</label><input type="text" id="tec" autocomplete="name"></div>
+        <div><label for="tecMat">Matrícula</label><input type="text" id="tecMat" inputmode="numeric" autocomplete="off"></div></div>
+      <div style="display:flex;flex-direction:column;gap:8px;min-width:0"><b>Operador</b>
+        <div><label for="op">Nome</label><input type="text" id="op" autocomplete="off"></div>
+        <div><label for="opMat">Matrícula</label><input type="text" id="opMat" inputmode="numeric" autocomplete="off"></div></div>
+    </div>
+  </section>
+
+  <section class="card" aria-label="Envio">
+    <div><label for="dest">E-mail de destino</label><input type="email" id="dest" placeholder="nome@empresa.com.br" autocomplete="email"></div>
+    <div id="errBox" hidden class="msg err"></div>
+    <div class="actions">
+      <button type="button" class="primary" id="btnSend">Gerar evidência e enviar</button>
+      <button type="button" id="btnPdf">Só baixar o PDF</button>
+    </div>
+    <div id="result" hidden></div>
+  </section>
+
+  <details class="card" id="histBox"><summary>Últimas inspeções neste aparelho</summary><div class="hist" id="hist"></div></details>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+/* ===== CONFIGURAÇÃO ===== */
+const CONFIG = {
+  EMAIL_DESTINO: "matheusdesousacarvalho@outlook.com",      // e-mail padrão de destino (pode ser digitado na tela)
+  ENDPOINT: "",           // URL de envio automático (Power Automate, Apps Script...). Vazio = baixa o PDF e abre o e-mail.
+  LIMITE_PCT: 0.95        // bitola mínima aceita = 95% do nominal (ex.: 13 mm -> 12,35 mm)
+};
+const TITULO = "Check List de Inspeção dos Cabos de Aço das Talhas da EDG";
+const ESTACOES = [
+  {id:"A", cabo:"CABO ACO 8X25+AACI 9,0MM",  codigo:"9145284", ruptura:6770,  nominal:9},
+  {id:"B", cabo:"CABO ACO 6X36+AACI 16,0MM", codigo:"8350841", ruptura:16200, nominal:16},
+  {id:"C", cabo:"CABO ACO 6X41+AACI 13,0MM", codigo:"1012258", ruptura:10410, nominal:13},
+  {id:"D", cabo:"CABO ACO 6X41+AACI 13,0MM", codigo:"1012258", ruptura:10410, nominal:13}
+];
+const ITENS = [["cabo","Cabo"],["base","Base"],["grampo","Grampo"]];
+const $ = s => document.querySelector(s);
+const fmt = n => n.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmtInt = n => n.toLocaleString("pt-BR");
+const limite = e => Math.round(e.nominal*CONFIG.LIMITE_PCT*100)/100;
+const num = v => { const n = parseFloat(String(v).replace(",",".")); return isNaN(n)?null:n; };
+const store = { get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}} };
+
+const state = {}; ESTACOES.forEach(e => state[e.id] = {cabo:"",base:"",grampo:"",med:"",obs:"",foto:null,afer:null});
+
+/* ===== Interface ===== */
+function buildStations(){
+  $("#stations").innerHTML = ESTACOES.map(e => `
+  <section class="card" id="st-${e.id}">
+    <div class="st-head"><h2>Estação ${e.id} <span class="sub">(${e.nominal} mm)</span></h2><span class="pill" id="pill-${e.id}">Pendente</span></div>
+    <dl class="spec">
+      <div><dt>Cabo</dt><dd>${e.cabo}</dd></div><div><dt>Código</dt><dd>${e.codigo}</dd></div>
+      <div><dt>Ruptura</dt><dd>${fmtInt(e.ruptura)} KGF</dd></div><div><dt>Bitola mínima</dt><dd>${fmt(limite(e))} mm</dd></div>
+    </dl>
+    <div class="items">${ITENS.map(([k,n]) => `
+      <div class="item"><b>${n}</b>
+        <div class="seg" role="radiogroup" aria-label="${n} da estação ${e.id}">
+          <input type="radio" name="${e.id}-${k}" id="${e.id}-${k}-C" value="C"><label for="${e.id}-${k}-C">Conforme</label>
+          <input type="radio" name="${e.id}-${k}" id="${e.id}-${k}-NC" value="NC"><label for="${e.id}-${k}-NC">Não conforme</label>
+          <input type="radio" name="${e.id}-${k}" id="${e.id}-${k}-AC" value="AC"><label for="${e.id}-${k}-AC">⚠ Acompanhar</label>
+        </div></div>`).join("")}</div>
+    <div class="meas">
+      <div><label for="${e.id}-med">Bitola do cabo (mm)</label><input type="text" inputmode="decimal" id="${e.id}-med" placeholder="${fmt(e.nominal)}" autocomplete="off"></div>
+      <div class="verdict" id="${e.id}-ver">Informe a medida</div>
+    </div>
+    <div><label for="${e.id}-obs">Observações</label><textarea id="${e.id}-obs"></textarea></div>
+    <div><span class="lbl">Foto da aferição do cabo (obrigatória)</span><div class="photo"><input type="file" accept="image/*" capture="environment" id="${e.id}-afer" hidden>
+      <button type="button" class="primary" data-afer="${e.id}">Tirar foto da aferição</button><span id="${e.id}-aferinfo" class="sub"></span></div></div>
+    <div class="photo"><input type="file" accept="image/*" capture="environment" id="${e.id}-foto" hidden>
+      <button type="button" data-foto="${e.id}">Foto adicional (opcional)</button><span id="${e.id}-fotoinfo" class="sub"></span></div>
+  </section>`).join("");
+  ESTACOES.forEach(e => {
+    ITENS.forEach(([k]) => document.querySelectorAll(`input[name="${e.id}-${k}"]`).forEach(r => r.addEventListener("change",()=>{state[e.id][k]=r.value;refresh();})));
+    $(`#${e.id}-med`).addEventListener("input",ev=>{state[e.id].med=ev.target.value;refresh();});
+    $(`#${e.id}-obs`).addEventListener("input",ev=>{state[e.id].obs=ev.target.value;});
+    $(`#${e.id}-foto`).addEventListener("change",ev=>loadPhoto(e.id,ev.target.files[0],"foto"));
+    $(`#${e.id}-afer`).addEventListener("change",ev=>loadPhoto(e.id,ev.target.files[0],"afer"));
+  });
+  document.querySelectorAll("[data-afer]").forEach(b => b.addEventListener("click",()=>$(`#${b.dataset.afer}-afer`).click()));
+  document.querySelectorAll("[data-foto]").forEach(b => b.addEventListener("click",()=>$(`#${b.dataset.foto}-foto`).click()));
+}
+
+function loadPhoto(id,file,key){
+  if(!file) return;
+  const img = new Image(), url = URL.createObjectURL(file);
+  img.onload = () => {
+    const m = 1000, s = Math.min(1, m/Math.max(img.width,img.height));
+    const c = document.createElement("canvas"); c.width = Math.round(img.width*s); c.height = Math.round(img.height*s);
+    c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+    state[id][key] = {url:c.toDataURL("image/jpeg",.72), w:c.width, h:c.height};
+    URL.revokeObjectURL(url);
+    $(`#${id}-${key}info`).innerHTML = `<img alt="Foto da estação ${id}" src="${state[id][key].url}">`;
+  };
+  img.src = url;
+}
+
+function medStatus(e){
+  const v = num(state[e.id].med);
+  if(v===null) return {k:"", t:"Informe a medida"};
+  if(v < limite(e)) return {k:"bad", t:`Abaixo do mínimo (${fmt(limite(e))} mm): reprovado`};
+  if(v > e.nominal*1.05) return {k:"warn", t:`Acima do nominal (${fmt(e.nominal)} mm): conferir a medição`};
+  return {k:"ok", t:"Dentro do limite"};
+}
+function stationResult(e){
+  const s = state[e.id], m = medStatus(e);
+  const complete = ITENS.every(([k])=>s[k]) && num(s.med)!==null;
+  const nc = ITENS.filter(([k])=>s[k]==="NC").map(([,n])=>n); if(m.k==="bad") nc.push("Bitola");
+  const ac = ITENS.filter(([k])=>s[k]==="AC").map(([,n])=>n);
+  return {complete, nc, ac, ok: complete && nc.length===0 && ac.length===0};
+}
+function refresh(){
+  let done=0, bad=0, acomp=0;
+  ESTACOES.forEach(e => {
+    const m = medStatus(e), r = stationResult(e), v = $(`#${e.id}-ver`), p = $(`#pill-${e.id}`);
+    v.className = "verdict "+m.k; v.textContent = m.t;
+    if(r.nc.length){p.className="pill bad";p.textContent="Não conforme";}
+    else if(r.ac.length){p.className="pill warn";p.textContent="⚠ Acompanhar";}
+    else if(r.complete){p.className="pill done";p.textContent="Conforme";}
+    else {p.className="pill";p.textContent="Pendente";}
+    if(r.complete) done++; if(r.nc.length) bad++; else if(r.ac.length) acomp++;
+  });
+  $("#progress").innerHTML = `<span class="pill ${done===4?"done":""}">${done} de 4 estações</span>` + (bad?`<span class="pill bad">${bad} com não conformidade</span>`:"") + (acomp?`<span class="pill warn">⚠ ${acomp} para acompanhar</span>`:"");
+  const d = $("#data").value; $("#attest").textContent = `Atesto que a talha da tampa refratária foi inspecionada, testada e acompanhada do operador na data ${d?d.split("-").reverse().join("/"):"__/__/____"}.`;
+}
+
+/* ===== Assinatura ===== */
+const pads = {};
+function setupPad(id){
+  const c = $("#"+id), ctx = c.getContext("2d"); let drawing=false, has=false;
+  function size(){ const r=c.getBoundingClientRect(), d=window.devicePixelRatio||1; c.width=r.width*d; c.height=r.height*d; ctx.scale(d,d); ctx.lineWidth=2.2; ctx.lineCap="round"; ctx.lineJoin="round"; ctx.strokeStyle="#0a2540"; has=false; }
+  const pos = ev => { const r=c.getBoundingClientRect(); return [ev.clientX-r.left, ev.clientY-r.top]; };
+  c.addEventListener("pointerdown",ev=>{drawing=true;c.setPointerCapture(ev.pointerId);const [x,y]=pos(ev);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+.1,y+.1);ctx.stroke();has=true;});
+  c.addEventListener("pointermove",ev=>{if(!drawing)return;const [x,y]=pos(ev);ctx.lineTo(x,y);ctx.stroke();});
+  ["pointerup","pointercancel"].forEach(t=>c.addEventListener(t,()=>drawing=false));
+  pads[id] = { has:()=>has, clear:()=>{ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,c.width,c.height);size();},
+    // exporta sobre fundo branco para o PDF
+    png:()=>{const t=document.createElement("canvas");t.width=c.width;t.height=c.height;const x=t.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,t.width,t.height);x.drawImage(c,0,0);return {url:t.toDataURL("image/png"),w:t.width,h:t.height};} };
+  size();
+}
+
+/* ===== Dados e validação ===== */
+function collect(){
+  const d = $("#data").value;
+  return { data:d, dataBR:d.split("-").reverse().join("/"), tec:$("#tec").value.trim(), op:$("#op").value.trim(), tecMat:$("#tecMat").value.trim(), opMat:$("#opMat").value.trim(), dest:$("#dest").value.trim(),
+    est: ESTACOES.map(e=>({e, s:state[e.id], r:stationResult(e), m:medStatus(e)})) };
+}
+function validate(d){
+  const er=[]; if(!d.data) er.push("Informe a data da inspeção."); if(!d.tec) er.push("Informe o nome do técnico."); if(!d.tecMat) er.push("Informe a matrícula do técnico."); if(!d.op) er.push("Informe o nome do operador."); if(!d.opMat) er.push("Informe a matrícula do operador.");
+  d.est.forEach(x=>{ const f=[]; ITENS.forEach(([k,n])=>{if(!x.s[k])f.push(n)}); if(num(x.s.med)===null)f.push("Bitola"); if(!x.s.afer)f.push("foto da aferição");
+    if(f.length) er.push(`Estação ${x.e.id}: falta preencher ${f.join(", ")}.`);
+    if((x.r.nc.length||x.r.ac.length) && !x.s.obs.trim()) er.push(`Estação ${x.e.id}: escreva em Observações o motivo ${x.r.nc.length?"da não conformidade":"de acompanhar"}.`); });
+  return er;
+}
+function overall(d){ const n=d.est.filter(x=>x.r.nc.length).length, a=d.est.filter(x=>!x.r.nc.length&&x.r.ac.length).length; return {n, a, txt:n?"REPROVADA":(a?"APROVADA COM ACOMPANHAMENTO":"APROVADA")}; }
+const PDFCOL = k => k==="NC"?[179,38,30]:k==="AC"?[138,90,0]:[23,102,58];
+const ITEMTXT = {C:"Conforme",NC:"Não conforme",AC:"ACOMPANHAR (!)"};
+const stampBR = () => { const t=new Date(), p=n=>String(n).padStart(2,"0"); return `${p(t.getDate())}/${p(t.getMonth()+1)}/${t.getFullYear()} às ${p(t.getHours())}:${p(t.getMinutes())}`; };
+function evidId(d){ const t=new Date(); const p=n=>String(n).padStart(2,"0"); return `INSP-${d.data.replace(/-/g,"")}-${p(t.getHours())}${p(t.getMinutes())}`; }
+
+/* ===== PDF ===== */
+function buildPDF(d, id){
+  const { jsPDF } = window.jspdf, doc = new jsPDF({unit:"mm",format:"a4"}), W=210, M=15; let y=0;
+  const res = overall(d), STAMP = stampBR();
+  const need = h => { if(y+h>282){ doc.addPage(); y=18; } };
+  doc.setFillColor(31,58,82); doc.rect(0,0,W,26,"F"); doc.setTextColor(255); doc.setFont("helvetica","bold"); doc.setFontSize(13);
+  doc.text(doc.splitTextToSize(TITULO,W-2*M),M,11); doc.setFont("helvetica","normal"); doc.setFontSize(9); doc.text(`Registro ${id}   |   Emitido em ${STAMP}`,M,21);
+  y=34; doc.setTextColor(20);
+  doc.setFontSize(10); doc.text(`Data da inspeção: ${d.dataBR}`,M,y); doc.text(`Técnico: ${d.tec} - Matrícula ${d.tecMat}`,M,y+6); doc.text(`Operador: ${d.op} - Matrícula ${d.opMat}`,M,y+12);
+  doc.setFont("helvetica","bold"); doc.setFontSize(12);
+  if(res.n) doc.setTextColor(179,38,30); else if(res.a) doc.setTextColor(138,90,0); else doc.setTextColor(23,102,58);
+  doc.text(`Resultado: ${res.txt}${res.n?` (${res.n} estação(ões) com não conformidade)`:""}`,W-M,y,{align:"right"});
+  doc.setTextColor(20); y+=20;
+  d.est.forEach(x=>{
+    const obs = doc.splitTextToSize(x.s.obs.trim()||"Sem observações.",W-2*M-4);
+    need(62+obs.length*4.5);
+    doc.setFillColor(231,236,241); doc.rect(M,y,W-2*M,8,"F"); doc.setFont("helvetica","bold"); doc.setFontSize(11);
+    doc.text(`Estação ${x.e.id} (${x.e.nominal} mm)`,M+2,y+5.5);
+    { const st=x.r.nc.length?"NC":(x.r.ac.length?"AC":"C"); doc.setTextColor(...PDFCOL(st)); doc.text({NC:"NÃO CONFORME",AC:"ACOMPANHAR (!)",C:"CONFORME"}[st],W-M-2,y+5.5,{align:"right"}); doc.setTextColor(20); }
+    y+=13; doc.setFont("helvetica","normal"); doc.setFontSize(9);
+    doc.text(`Cabo: ${x.e.cabo}   Código: ${x.e.codigo}   Ruptura: ${fmtInt(x.e.ruptura)} KGF`,M+2,y); y+=7;
+    ITENS.forEach(([k,n])=>{ doc.text(n,M+2,y); doc.setFont("helvetica","bold"); doc.setTextColor(...PDFCOL(x.s[k])); doc.text(ITEMTXT[x.s[k]],M+40,y); doc.setTextColor(20); doc.setFont("helvetica","normal"); y+=5.5; });
+    const v=num(x.s.med); doc.text("Bitola do cabo",M+2,y); doc.setFont("helvetica","bold");
+    doc.text(`${fmt(v)} mm  (mínimo ${fmt(limite(x.e))} mm) - ${x.m.t}`,M+40,y); doc.setFont("helvetica","normal"); y+=7;
+    doc.text("Observações:",M+2,y); y+=4.5; doc.text(obs,M+2,y); y+=obs.length*4.5+6;
+    doc.setDrawColor(200); doc.line(M,y-3,W-M,y-3);
+  });
+  need(70); y+=2; doc.setFontSize(9.5);
+  doc.text(doc.splitTextToSize(`Atesto que a talha da tampa refratária foi inspecionada, testada e acompanhada do operador na data ${d.dataBR}.`,W-2*M),M,y); y+=14;
+  const sigs=[[d.tec,d.tecMat,"Téc. Manutenção",M],[d.op,d.opMat,"Operador",W/2+5]];
+  sigs.forEach(([nome,mat,papel,x0])=>{ doc.setFont("helvetica","normal"); doc.setFontSize(9.5); doc.setTextColor(20); doc.text(papel,x0,y); doc.setFont("helvetica","bold"); doc.text(nome,x0,y+6); doc.setFont("helvetica","normal"); doc.text(`Matrícula: ${mat}`,x0,y+11.5); });
+  y+=22;
+  const fotos = d.est.flatMap(x=>[x.s.afer&&{x,f:x.s.afer,t:"Aferição do cabo"}, x.s.foto&&{x,f:x.s.foto,t:"Foto adicional"}].filter(Boolean));
+  if(fotos.length){ doc.addPage(); y=18; doc.setFont("helvetica","bold"); doc.setFontSize(12); doc.text("Fotos anexas",M,y); y+=8;
+    fotos.forEach(o=>{ const x=o.x, f=o.f, mw=80, mh=75, s=Math.min(mw/f.w,mh/f.h), w=f.w*s, h=f.h*s; need(h+12); doc.setFontSize(9); doc.setFont("helvetica","normal"); doc.text(`Estação ${x.e.id} - ${o.t}`,M,y); doc.addImage(f.url,"JPEG",M,y+2,w,h); y+=h+10; }); }
+  const n=doc.getNumberOfPages(); for(let i=1;i<=n;i++){ doc.setPage(i); doc.setFontSize(8); doc.setTextColor(120); doc.text(`${id} - emitido em ${STAMP} - página ${i}/${n}`,W-M,291,{align:"right"}); }
+  return doc;
+}
+
+/* ===== Envio ===== */
+function emailText(d,id){
+  const r=overall(d);
+  const linhas=d.est.map(x=>`Estação ${x.e.id} (${x.e.nominal} mm): ${x.r.nc.length?"NÃO CONFORME ("+x.r.nc.join(", ")+")":(x.r.ac.length?"ACOMPANHAR - atenção ("+x.r.ac.join(", ")+")":"Conforme")} - bitola medida ${fmt(num(x.s.med))} mm (mín. ${fmt(limite(x.e))} mm)${(x.r.nc.length||x.r.ac.length)&&x.s.obs.trim()?" | Motivo: "+x.s.obs.trim():""}`);
+  return { subject:`Check List Cabos de Aço Talhas EDG - ${d.dataBR} - ${r.txt}`,
+    body:`Registro: ${id}\nEmitido em: ${stampBR()}\nData da inspeção: ${d.dataBR}\nTécnico: ${d.tec} (matrícula ${d.tecMat})\nOperador: ${d.op} (matrícula ${d.opMat})\nResultado: ${r.txt}\n\n${linhas.join("\n")}\n\nEvidência em PDF em anexo.` };
+}
+async function saveFile(blob,name){
+  try{ const dl = window.claude && await window.claude.use("downloads"); if(dl){ await dl.save({filename:name,data:blob}); return true; } }catch(e){ if(e&&e.code==="declined") return false; }
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); a.remove(); return true;
+}
+function toast(html,kind){ const r=$("#result"); r.hidden=false; r.className="msg "+kind; r.innerHTML=html; r.scrollIntoView({block:"nearest"}); }
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+
+async function run(send){
+  const d=collect(), er=validate(d), box=$("#errBox"); $("#result").hidden=true;
+  if(send && !/^\S+@\S+\.\S+$/.test(d.dest||CONFIG.EMAIL_DESTINO)) er.push("Informe um e-mail de destino válido.");
+  if(er.length){ box.hidden=false; box.innerHTML=`<b>Falta resolver:</b><ul>${er.map(e=>`<li>${esc(e)}</li>`).join("")}</ul>`; box.scrollIntoView({block:"nearest"}); return; }
+  box.hidden=true;
+  if(!window.jspdf){ toast("Não foi possível carregar o gerador de PDF. Verifique a conexão e tente de novo.","err"); return; }
+  const id=evidId(d), doc=buildPDF(d,id), blob=doc.output("blob"), name=`${id}.pdf`, mail=emailText(d,id), to=d.dest||CONFIG.EMAIL_DESTINO;
+  store.set("cl.tec",d.tec); store.set("cl.tecMat",d.tecMat); store.set("cl.dest",to);
+  const h=JSON.parse(store.get("cl.hist")||"[]"); h.unshift({id,res:overall(d).txt,tec:d.tec,at:d.dataBR}); store.set("cl.hist",JSON.stringify(h.slice(0,10))); renderHist();
+  let sent=false;
+  if(send && CONFIG.ENDPOINT){
+    try{ const b64=doc.output("datauristring").split(",")[1];
+      const r=await fetch(CONFIG.ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id,to,subject:mail.subject,body:mail.body,filename:name,pdfBase64:b64,resultado:overall(d).txt})});
+      if(!r.ok) throw new Error(r.status); sent=true; }catch(e){ sent=false; }
+  }
+  if(sent){ toast(`<b>Enviado para ${esc(to)}.</b> Registro ${id}.`,"ok"); return; }
+  const saved=await saveFile(blob,name);
+  if(!send){ toast(saved?`PDF ${id} gerado.`:"Download cancelado.", saved?"ok":"info"); return; }
+  const href=`mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(mail.subject)}&body=${encodeURIComponent(mail.body)}`;
+  toast(`<b>PDF ${id} gerado${saved?"":" (download cancelado)"}.</b> Falta só enviar o e-mail com o PDF em anexo.
+    <div style="margin-top:8px">Para: <span class="mail">${esc(to)}</span></div>
+    <div>Assunto: <span class="mail">${esc(mail.subject)}</span></div>
+    <div class="actions" style="margin-top:10px"><a href="${href}"><button type="button">Abrir e-mail</button></a>
+    <button type="button" id="cpBody">Copiar texto do e-mail</button></div>
+    <div class="sub" style="margin-top:8px">O envio automático ainda não está configurado nesta página, então o PDF precisa ser anexado ao e-mail manualmente.</div>`,"info");
+  $("#cpBody").addEventListener("click",async ev=>{ try{ await navigator.clipboard.writeText(mail.body); ev.target.textContent="Copiado"; }catch(e){ ev.target.textContent="Não foi possível copiar"; } });
+}
+function renderHist(){ const h=JSON.parse(store.get("cl.hist")||"[]"); $("#hist").innerHTML = h.length? h.map(x=>`<div><span>${esc(x.id)}</span><span>${esc(x.res)} · ${esc(x.tec)}</span></div>`).join("") : `<span class="sub">Nenhuma ainda.</span>`; }
+
+/* ===== Início ===== */
+buildStations();
+const t=new Date(), p=n=>String(n).padStart(2,"0"); $("#data").value=`${t.getFullYear()}-${p(t.getMonth()+1)}-${p(t.getDate())}`;
+$("#tec").value=store.get("cl.tec")||""; $("#tecMat").value=store.get("cl.tecMat")||""; $("#dest").value=store.get("cl.dest")||CONFIG.EMAIL_DESTINO;
+["#data"].forEach(s=>$(s).addEventListener("input",refresh));
+$("#btnSend").addEventListener("click",()=>run(true)); $("#btnPdf").addEventListener("click",()=>run(false));
+renderHist(); refresh();
+</script>
+
+</body></html>
